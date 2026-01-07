@@ -8,6 +8,7 @@
 body { margin:0; background:black; overflow:hidden; font-family:Arial; }
 canvas { display:block; margin:auto; background:#87CEEB; border:3px solid black; }
 
+/* 居中屏幕元素 */
 #startScreen, #quizBox, #gameOverBox, #winBox {
   position:absolute; width:100%; text-align:center;
   top:25%; color:white; font-size:34px;
@@ -48,7 +49,8 @@ button { padding:12px 25px; font-size:22px; cursor:pointer; margin-top:15px; }
 #mobileButtons {
   display:flex;
   justify-content:space-between;
-  width:300px; /* 按钮整体宽度 */
+  width:80%; /* 改为自适应屏幕宽度 */
+  max-width:400px; /* 最大宽度限制 */
 }
 #mobileButtons button{
   flex:1;
@@ -83,7 +85,7 @@ button { padding:12px 25px; font-size:22px; cursor:pointer; margin-top:15px; }
   <button onclick="startGame()">START</button>
 </div>
 
-<canvas id="game" width="1200" height="600"></canvas>
+<canvas id="game"></canvas>
 <div id="hud">Score: 0 | Words: 0 | Coins: 0 | ❤️❤️❤️</div>
 
 <div id="touchHint">Tap left/right to move, tap top to jump</div>
@@ -155,6 +157,14 @@ window.onload=fetchLeaderboard;
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
+
+// 📱 自动适应屏幕
+function resizeCanvas(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener("resize",resizeCanvas);
+resizeCanvas();
 
 const bgm=document.getElementById("bgm");
 const coinSound=document.getElementById("coinSound");
