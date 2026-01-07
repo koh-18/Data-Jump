@@ -69,10 +69,21 @@ button { padding:12px 25px; font-size:22px; cursor:pointer; margin-top:15px; }
 
 /* 🏆 Leaderboard */
 #leaderboard {
-  position:absolute; top:80px; right:20px;
+  position:absolute;
+  top:80px; /* 默认位置 */
+  right:20px;
   color:white; background:rgba(0,0,0,0.6);
   padding:10px; font-size:18px; border-radius:8px;
   max-width:200px;
+}
+
+/* 📱 小屏幕（手机）自动上移排行榜，避免挡 HUD */
+@media (max-width:600px){
+  #leaderboard {
+    top:60px;
+    font-size:16px;
+    max-width:150px;
+  }
 }
 </style>
 </head>
@@ -194,8 +205,20 @@ const wordBank=[
 ];
 
 let words=[], coins=[];
-function spawnWords(){for(let i=0;i<6;i++){let pick=wordBank[Math.floor(Math.random()*wordBank.length)]; words.push({x:400+i*400,y:350,w:100,h:40,word:pick.w,meaning:pick.m,collected:false});}}
+
+// 🟢 spawnWords 不重复
+function spawnWords(){
+  let bank = [...wordBank];
+  for(let i=0;i<6;i++){
+    if(bank.length===0) break;
+    let idx=Math.floor(Math.random()*bank.length);
+    let pick = bank.splice(idx,1)[0];
+    words.push({x:400+i*400,y:350,w:100,h:40,word:pick.w,meaning:pick.m,collected:false});
+  }
+}
+
 function spawnCoins(){for(let i=0;i<12;i++){coins.push({x:300+i*230,y:320-(i%3)*40,r:12,collected:false,flash:0});}}
+
 spawnWords(); spawnCoins();
 
 let score=0,collected=0,lives=3,coinCount=0;
@@ -205,15 +228,28 @@ function startGame(){ document.getElementById("startScreen").style.display="none
 function restart(){ location.reload(); }
 
 let currentWord=null;
+// 🟢 showQuiz 不重复选项
 function showQuiz(w){
   paused=true; currentWord=w;
   quizBox.style.display="block";
   quizWord.innerHTML=`Meaning of <b>${w.word}</b>?`;
-  let options=[w.meaning];
-  while(options.length<3){let pick=wordBank[Math.floor(Math.random()*wordBank.length)].m;if(!options.includes(pick)) options.push(pick);}
+  
+  // 拷贝 wordBank，移除正确答案
+  let optionsBank = wordBank.map(x=>x.m).filter(m=>m!==w.meaning);
+  let options = [w.meaning];
+  while(options.length<3 && optionsBank.length>0){
+    let idx=Math.floor(Math.random()*optionsBank.length);
+    options.push(optionsBank.splice(idx,1)[0]);
+  }
   options.sort(()=>Math.random()-0.5);
+
   quizOptions.innerHTML="";
-  options.forEach(o=>{let btn=document.createElement("button"); btn.innerText=o; btn.onclick=()=>selectAnswer(o); quizOptions.appendChild(btn);});
+  options.forEach(o=>{
+    let btn=document.createElement("button");
+    btn.innerText=o;
+    btn.onclick=()=>selectAnswer(o);
+    quizOptions.appendChild(btn);
+  });
 }
 
 function selectAnswer(ans){
